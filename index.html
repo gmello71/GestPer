@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>GestPer</title><meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="theme-color" content="#841632"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="GestPer">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root{--v:#841632;--bg:#f6f1ec;--fg:#2a1a1e;--mu:#75646a;--ca:#fff;--li:#e4d8d3}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1315;--fg:#f3e9e6;--mu:#b7a3a7;--ca:#281c1f;--li:#3f2e32;color-scheme:dark}}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{height:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--fg);font:16px/1.4 system-ui,-apple-system,sans-serif;display:flex;flex-direction:column}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,input:focus-visible{outline:3px solid #d58a9d;outline-offset:2px}
+#topo{background:var(--v);color:#fff;padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);display:flex;align-items:stretch;flex:none}
+#topo button{background:none;border:0;min-height:44px;padding:0 13px;font-weight:600;font-size:15px;white-space:nowrap;opacity:.78;border-bottom:3px solid transparent}
+#topo button[aria-current=page]{opacity:1;border-bottom-color:#fff}#bInicio svg{height:23px;width:auto;display:block}#tabs{display:flex;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
+#palco{position:relative;flex:1;min-height:0;background:var(--v)}
+#palco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#151711}#palco iframe.on{visibility:visible}
+#inicio{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:26px 18px calc(24px + env(safe-area-inset-bottom));visibility:hidden}#inicio.on{visibility:visible}
+.c{max-width:720px;margin:0 auto}.cab{display:flex;align-items:center;gap:16px;margin:0 0 24px}.cab svg{height:58px;width:auto;flex:none;fill:var(--v)}h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.01em}.cab p{margin:3px 0 0;color:var(--mu)}
+@media (prefers-color-scheme:dark){.cab svg{fill:#e08aa0}}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.m{text-align:left;background:var(--ca);border:1px solid var(--li);border-radius:14px;padding:15px;min-height:128px;display:flex;flex-direction:column}
+.m svg{width:28px;height:28px;stroke:var(--v);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;margin-bottom:auto}@media (prefers-color-scheme:dark){.m svg{stroke:#e08aa0}}
+.m b{font-size:17px;margin-top:14px}.m span{font-size:14px;color:var(--mu)}.m[disabled]{opacity:.55;cursor:default;background:none;border-style:dashed}
+.pe{margin:26px 0 0;color:var(--mu);font-size:14px;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}.pe button{background:none;border:0;padding:8px 0;text-decoration:underline;text-underline-offset:3px}
+form{background:var(--ca);border:1px solid var(--li);border-radius:14px;padding:18px;max-width:420px;margin:0 0 18px}form h2{font-size:19px;margin:0 0 6px}form p{margin:0 0 12px;color:var(--mu)}
+.w{position:relative}.w input{width:100%;font:17px ui-monospace,Menlo,monospace;padding:12px 46px 12px 12px;border:1px solid var(--li);border-radius:10px;background:var(--bg);color:var(--fg)}.w button{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;font-size:20px}
+.b{width:100%;margin-top:12px;min-height:46px;border:0;border-radius:10px;background:var(--v);color:#fff;font-weight:600}.b[disabled]{opacity:.6}.b2{width:100%;margin-top:6px;min-height:42px;border:0;background:none;text-decoration:underline;text-underline-offset:3px}.ch{width:100%;margin:12px 0 0;font:600 19px ui-monospace,Menlo,monospace;text-align:center;padding:12px;border:1px dashed var(--v);border-radius:10px;background:var(--bg);color:var(--fg)}#msg:empty,.res:empty{display:none}#msg,.res{margin:10px 0 0!important;color:var(--fg)}
+</style></head><body>
+<nav id="topo" aria-label="Partes da GestPer"><button id="bInicio" data-m="inicio" aria-label="Início"><svg viewBox="0 0 310 293" fill="#fff"><path id="lg" fill-rule="evenodd" d="M120.7 291.6C120.2 290.7 119.9 288.9 119.4 284.4C119.2 282.4 118.8 279.6 118.5 278.0C118.2 276.4 117.8 273.4 117.5 271.2C117.2 269.1 116.8 266.6 116.6 265.6C116.4 264.7 116.0 262.0 115.6 259.8C115.3 257.5 114.8 254.8 114.6 253.8C114.4 252.7 113.9 249.6 113.4 246.9C112.2 239.8 111.3 235.3 110.6 232.1C110.3 230.6 109.8 228.0 109.5 226.3C109.2 224.6 108.9 223.1 108.9 223.0C108.8 222.9 108.3 220.3 107.6 217.3C105.9 208.8 105.0 204.8 104.4 202.2C104.1 200.9 103.6 198.9 103.4 197.8C103.2 196.6 102.8 195.0 102.6 194.2C102.4 193.5 101.9 191.5 101.5 189.9C101.1 188.2 100.3 185.1 99.8 183.0C99.2 180.9 98.4 177.6 97.9 175.6C97.4 173.7 96.8 171.6 96.6 170.9C96.4 170.3 95.8 168.3 95.4 166.7C94.0 161.6 92.9 157.8 91.5 153.4C90.8 151.0 89.8 147.9 89.3 146.4C88.9 145.0 88.1 142.5 87.7 141.1C86.6 137.7 84.6 131.9 81.8 124.3C80.5 120.9 79.0 117.3 75.9 109.7C61.7 76.1 36.9 45.9 9.2 28.7C2.7 24.6 1.5 23.8 1.3 23.3C-0.3 20.4 16.6 27.0 28.6 33.9C62.7 53.7 90.5 86.4 109.1 128.5C114.2 140.2 115.9 144.5 119.6 156.1C122.7 165.6 123.4 165.8 125.4 157.7C125.9 155.8 126.4 153.6 126.6 153.0C126.8 152.4 127.3 150.6 127.7 149.1C130.3 139.4 136.4 122.2 140.5 112.8C140.9 111.9 142.1 109.0 143.3 106.4C150.1 90.8 162.2 69.8 171.3 57.6C200.4 19.2 233.0 -1.0 262.7 1.2C313.0 4.9 325.2 71.0 285.3 124.1C254.0 166.0 209.1 175.0 177.9 145.8C170.9 139.2 173.0 138.6 182.8 144.5C199.7 154.8 212.0 155.7 227.5 147.9C253.3 134.9 283.5 93.1 287.5 64.8C296.2 3.7 241.8 -3.8 199.1 52.5C189.1 65.7 181.8 78.5 172.5 99.2C171.1 102.5 167.0 112.6 165.3 117.2C162.8 124.1 160.4 131.0 159.6 133.6C159.3 134.7 158.7 136.6 158.3 137.8C156.6 142.6 155.1 147.4 152.5 156.4C151.9 158.3 151.0 161.3 150.5 163.1C149.4 166.7 148.4 170.4 147.3 174.8C146.8 176.3 146.1 179.3 145.5 181.2C144.1 186.2 140.3 201.0 139.5 204.6C139.1 206.3 138.5 208.8 138.2 210.2C136.5 217.3 133.7 229.8 132.0 238.2C131.7 239.7 131.3 241.9 131.0 243.2C127.9 258.4 126.0 268.4 125.3 273.6C125.0 275.4 124.6 277.7 124.4 278.6C124.2 279.6 123.7 282.5 123.4 285.1C122.5 291.2 121.6 293.4 120.7 291.6Z"/></svg></button><div id="tabs"></div></nav>
+<main id="palco"><section id="inicio"><div class="c">
+<div class="cab"><svg viewBox="0 0 310 293" aria-hidden="true"><use href="#lg"/></svg><div><h1>GestPer</h1><p id="quem"></p></div></div>
+<form id="fChave" hidden><h2>A sua chave</h2><p>Escreva a sua chave da GISPer. Abre tudo e só é pedida uma vez neste aparelho.</p><div class="w"><input id="chave" type="text" aria-label="Chave" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" id="limpa" aria-label="Apagar o campo" hidden>×</button></div><button class="b" id="bEntrar">Entrar</button><p id="msg" role="status"></p></form>
+<form id="fConv" hidden><h2>Convidar</h2><p>A pessoa fica com acesso a tudo, como você. Para acesso só a uma parte, convide nessa app.</p><div class="w"><input id="cNome" type="text" aria-label="Nome da pessoa" placeholder="Nome e apelido" autocomplete="off"><button type="button" id="cLimpa" aria-label="Apagar o campo" hidden>×</button></div><p id="cRes" class="res" role="status"></p><input id="cChave" class="ch" readonly aria-label="Chave criada" hidden><button class="b" id="bCriar">Criar acesso</button><button type="button" class="b2" id="bFecha">Fechar</button></form>
+<div class="g" id="grelha"></div>
+<div class="pe"><span id="ver">GestPer · versão de 23 dez 2026 (a)</span><button id="bAct">Procurar versão nova</button><button id="bConv" hidden>Convidar</button><button id="bSair">Sair neste aparelho</button></div>
+</div></section></main>
+<script>
+(function(){
+var VERSAO='23 dez 2026 (a)',$=function(i){return document.getElementById(i)};
+var ls={get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},set:function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* cada parte é a app que já existe, no mesmo endereço: partilham as chaves e os dados guardados no aparelho */
+var P=[
+ {id:'mapa',nome:'Mapa',sub:'Camadas, contagens e registos',url:'../GISPer/',chave:'gp_chave',eu:'gp_eu',app:'GISPer',api:'https://script.google.com/macros/s/AKfycbwMzYePkr6xlA_AUtC2h79X4NgiDhENSI-tH47WO-dvU9uyE7aoBl33Ath4bZRxNoXa/exec',ic:'<path d="M9 4 3 6.5v13L9 17l6 3 6-2.500v-13L15 7 9 4zM9 4v13M15 7v13"/>'},
+ {id:'nav',nome:'Navegação',sub:'Ir para um local, gravar caminhos',url:'../NavPer/',chave:'np_chave',eu:'np_eu',app:'NavPer',api:'https://script.google.com/macros/s/AKfycbwQAsMB0PNcyGYnucsIMuQ2xkQhV-UZ40oHvd-mvSDeemrx7VNxJ71uom-Om3KJ3Up3Xg/exec',ic:'<path d="M20 4 4 11l7 2 2 7 7-16z"/>'},
+ {id:'cont',nome:'Previsões',sub:'Contagens e previsões de caça',url:'../ContaPer/',ic:'<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>'},
+ {id:'cac',nome:'Caçadas',sub:'Em preparação',ic:'<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h7"/>'},
+ {id:'ani',nome:'Anilhas',sub:'Em preparação',ic:'<circle cx="12" cy="13" r="7"/><path d="M9 3h6l-1.500 3h-3z"/>'},
+ {id:'pre',nome:'Predadores',sub:'Em preparação',ic:'<path d="M4 5l4 3h8l4-3-1 9-7 6-7-6zM9.500 12.500h.01M14.500 12.500h.01"/>'}];
+var abertos={},actual='inicio';
+/* a GestPer é só para quem tem acesso a tudo: a mesma chave (a da GISPer) tem de abrir o Mapa e a Navegação com Edição total */
+var C=P.filter(function(p){return p.chave});
+function dentro(){return C.every(function(p){var e=ls.get(p.eu);return ls.get(p.chave)&&e&&e.perfil==='total'})}
+function api(p,k,d){return fetch(p.api,{method:'POST',body:JSON.stringify(Object.assign({chave:k},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'}).then(function(r){if(!r.ok)throw new Error('rede');return r.json()})}
+function temContas(){try{return !!localStorage.getItem('cp_chave')}catch(e){return true}}
+function contas(){if(temContas()||!dentro())return;api(C[1],ls.get('np_chave'),{acao:'chaveContas'}).then(function(r){if(r&&r.chave)try{localStorage.setItem('cp_chave',r.chave)}catch(e){}}).catch(function(){})}
+/* devolve '' se entrou, ou a mensagem a mostrar */
+function entrar(k){return Promise.all(C.map(function(p){return api(p,k,{acao:'config'})})).then(function(v){
+ var mal=v.filter(function(r){return !r||r.erro})[0];if(mal&&!/chave/i.test(mal.erro||''))return 'O servidor não respondeu bem. Tente de novo.';
+ if(v[0].erro)return 'Chave errada. Confirme e tente de novo.';
+ if(v[1].erro||!v.every(function(r){return r.eu&&r.eu.perfil==='total'}))return 'Esta chave não dá acesso à GestPer. Use as apps individuais.';
+ C.forEach(function(p,i){ls.set(p.chave,k);ls.set(p.eu,v[i].eu)});contas();return ''},function(){return 'Não consegui confirmar a chave. Verifique a rede e tente de novo.'})}
+function mostrar(id){
+ var p=P.filter(function(x){return x.id===id})[0];
+ if(p&&(!p.url||!dentro()))id='inicio'
+ if(p&&id!=='inicio'&&!abertos[id]){var f=document.createElement('iframe');f.src=p.url;f.title=p.nome;f.allow='geolocation; camera; fullscreen; screen-wake-lock; clipboard-write; clipboard-read';f.onload=function(){try{f.contentWindow.document.documentElement.classList.add('naGestPer')}catch(e){}};$('palco').appendChild(f);abertos[id]=f}
+ actual=id;$('inicio').classList.toggle('on',id==='inicio');
+ Object.keys(abertos).forEach(function(k){abertos[k].classList.toggle('on',k===id);abertos[k].inert=k!==id});
+ document.querySelectorAll('#topo button').forEach(function(b){b.dataset.m===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
+ if(id==='inicio'){desenhar()}else try{abertos[id].contentWindow.dispatchEvent(new Event('resize'))}catch(e){}
+ try{sessionStorage.setItem('ge_ult',id)}catch(e){}
+}
+function desenhar(){
+ var d=dentro();$('tabs').innerHTML=!d?'':P.filter(function(p){return p.url}).map(function(p){return '<button data-m="'+p.id+'"'+(actual===p.id?' aria-current="page"':'')+'>'+p.nome+'</button>'}).join('');
+ $('grelha').innerHTML=!d?'':P.map(function(p){return '<button class="m" data-m="'+p.id+'"'+(p.url?'':' disabled')+'><svg viewBox="0 0 24 24" aria-hidden="true">'+p.ic+'</svg><b>'+p.nome+'</b><span>'+p.sub+'</span></button>'}).join('');
+ $('quem').textContent=d?'Entrou como '+ls.get('gp_eu').nome:'';$('bSair').hidden=$('bConv').hidden=!d;$('fChave').hidden=d;if(!d)$('fConv').hidden=true}
+$('fChave').onsubmit=function(e){e.preventDefault();var k=$('chave').value.trim();if(!k){$('msg').textContent='Escreva a chave.';return}
+ $('bEntrar').disabled=true;$('msg').textContent='A confirmar…';entrar(k).then(function(t){$('bEntrar').disabled=false;$('msg').textContent=t;if(!t){$('chave').value='';$('limpa').hidden=true;desenhar()}})};
+/* convidar: cria a pessoa na GISPer e na NavPer com Edição total; a chave que recebe é a da GISPer, que abre tudo */
+$('bConv').onclick=function(){$('fConv').hidden=!$('fConv').hidden;$('cRes').textContent='';$('cChave').hidden=true;$('bCriar').hidden=false;if(!$('fConv').hidden)$('cNome').focus()};
+$('bFecha').onclick=function(){$('fConv').hidden=true;$('cNome').value='';$('cChave').value='';$('cLimpa').hidden=true};
+$('cNome').oninput=function(){$('cLimpa').hidden=!this.value};$('cLimpa').onmousedown=function(e){e.preventDefault()};$('cLimpa').onclick=function(){$('cNome').value='';$('cLimpa').hidden=true;$('cNome').focus()};
+$('fConv').onsubmit=async function(e){e.preventDefault();var n=$('cNome').value.trim(),R=$('cRes');if(!n){R.textContent='Escreva o nome.';return}
+ var k=[ls.get('gp_chave'),ls.get('np_chave')],ch=null;function ok(r){if(r&&r.erro)throw new Error(r.erro);return r}
+ $('bCriar').disabled=true;R.textContent='A verificar…';
+ try{var l=[];for(var i=0;i<2;i++)l.push(ok(await api(C[i],k[i],{acao:'utilizadores'})).filter(function(u){return u.nome.trim().toLowerCase()===n.toLowerCase()})[0]);
+  if(!confirm(l[0]?l[0].nome+' já usa a GISPer. Dar acesso a tudo, com Edição total? Continua com a mesma chave.':'Criar acesso a tudo, com Edição total, para '+n+'?')){R.textContent='';return}
+  for(i=0;i<2;i++){if(!l[i]){var r=ok(await api(C[i],k[i],{acao:'criarUtilizador',nome:l[0]?l[0].nome:n,perfil:'total'}));if(!i)ch=r.chave}else if(l[i].perfil!=='total')ok(await api(C[i],k[i],{acao:'alterarUtilizador',id:l[i].id,perfil:'total'}))}
+  if(ch){$('cChave').value=ch;$('cChave').hidden=false;$('bCriar').hidden=true;R.textContent='Feito. Guarde esta chave e envie-a a '+n+': não volta a aparecer. O endereço é '+location.origin+location.pathname}
+  else R.textContent='Feito. '+n+' já pode entrar na GestPer com a chave que usa na GISPer.'}
+ catch(x){R.textContent='Não ficou concluído: '+(x.message==='rede'||x instanceof TypeError?'sem ligação ao servidor':String(x.message).replace(/\.$/,''))+'. Pode repetir com o mesmo nome.'}
+ finally{$('bCriar').disabled=false;if(ch){$('cChave').value=ch;$('cChave').hidden=false}}};
+$('chave').oninput=function(){$('limpa').hidden=!this.value};$('limpa').onmousedown=function(e){e.preventDefault()};$('limpa').onclick=function(){$('chave').value='';$('limpa').hidden=true;$('chave').focus()};
+document.addEventListener('click',function(e){var b=e.target.closest('[data-m]');if(b&&!b.disabled)mostrar(b.dataset.m)});
+function porEnviar(){return [ls.get('gp_fila'),ls.get('np_fila')].some(function(f){return f&&f.length})||ls.get('np_rec')||ls.get('gp_rec')}
+$('bSair').onclick=function(){if(porEnviar()){alert('Ainda há registos por enviar neste aparelho. Abra o Mapa e a Navegação com rede e espere que digam "Guardado".');return}
+ if(confirm('Sair da GestPer neste aparelho? Para voltar a entrar precisa da sua chave.')){['gp_chave','gp_eu','np_chave','np_eu','cp_chave'].forEach(function(k){ls.set(k,null)});location.reload()}};
+$('bAct').onclick=function(){$('ver').textContent='A procurar…';fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var VERSAO='([^']+)'/);if(m&&m[1]!==VERSAO)location.reload();else $('ver').textContent='GestPer · versão de '+VERSAO+' (é a mais recente)'}).catch(function(){$('ver').textContent='Sem rede. Versão de '+VERSAO})};
+window.addEventListener('storage',function(){if(actual==='inicio')desenhar()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+contas();
+if(!dentro()&&ls.get('gp_chave')&&(ls.get('gp_eu')||{}).perfil==='total')entrar(ls.get('gp_chave')).then(function(t){if(!t)desenhar()});
+desenhar();var u=null;try{u=sessionStorage.getItem('ge_ult')}catch(e){}var q=P.filter(function(p){return p.id===u})[0];mostrar(q&&dentro()?u:'inicio');
+})();
+</script></body></html>
