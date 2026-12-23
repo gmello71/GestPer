@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>GestPer</title><meta name="robots" content="noindex, nofollow, noarchive">
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f6f1ec;color:#2a1a1e;font:16px/1.45 system-ui,-apple-system,sans-serif;padding:24px;text-align:center}button{font:600 16px system-ui;padding:12px 20px;border:0;border-radius:10px;background:#841632;color:#fff}@media (prefers-color-scheme:dark){body{background:#1b1315;color:#f3e9e6}}</style></head>
+<body><div><p id="m">A abrir…</p><button id="b" hidden>Tentar de novo</button></div>
+<script>
+/* Abre uma ferramenta da GestPer. A página e os dados vêm do servidor, só com chave de Edição total; ficam guardados no aparelho para abrir sem rede. */
+(function(){
+var N=location.hash.slice(1),API='https://script.google.com/macros/s/AKfycbwQAsMB0PNcyGYnucsIMuQ2xkQhV-UZ40oHvd-mvSDeemrx7VNxJ71uom-Om3KJ3Up3Xg/exec';
+function ler(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}
+function por(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
+function api(d){return fetch(API,{method:'POST',body:JSON.stringify(Object.assign({chave:ler('np_chave','')},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'}).then(function(r){if(!r.ok)throw new Error('rede');return r.json()}).then(function(r){if(r&&r.erro)throw new Error(r.erro);return r})}
+/* páginas guardadas: IndexedDB (são grandes demais para o localStorage) */
+function bd(modo,f){return new Promise(function(ok,mal){var q=indexedDB.open('gestper',1);q.onupgradeneeded=function(){q.result.createObjectStore('p')};q.onerror=function(){mal(q.error)};q.onsuccess=function(){var t=q.result.transaction('p',modo),r=f(t.objectStore('p'));t.oncomplete=function(){q.result.close();ok(r.result)};t.onerror=function(){mal(t.error)}}})}
+function guardada(){return bd('readonly',function(s){return s.get(N)}).catch(function(){return null})}
+function guardar(v){return bd('readwrite',function(s){return s.put(v,N)}).catch(function(){})}
+
+/* ---- registos: o que a ferramenta grava vai para o servidor; sem rede fica em fila ---- */
+var KD='ge_docs_'+N,KF='ge_fila_'+N,D=ler(KD,null),ouv=[],lido=false,aEnviar=null;
+function vista(){var c={};var b=(D&&D.c)||{};Object.keys(b).forEach(function(k){c[k]={};Object.keys(b[k]).forEach(function(i){c[k][i]=b[k][i].d})});ler(KF,[]).forEach(function(o){c[o.c]=c[o.c]||{};if(o.del)delete c[o.c][o.id];else c[o.c][o.id]=o.d});return c}
+function avisar(){var v=vista();ouv.forEach(function(o){var a=v[o.c]||{},t=[],cp=function(x){return JSON.parse(JSON.stringify(x))};
+ Object.keys(o.a).forEach(function(i){if(!(i in a))t.push({type:'removed',doc:doc(i,o.a[i])})});Object.keys(a).forEach(function(i){if(!(i in o.a))t.push({type:'added',doc:doc(i,a[i])});else if(JSON.stringify(a[i])!==JSON.stringify(o.a[i]))t.push({type:'modified',doc:doc(i,a[i])})});
+ if(o.f&&!t.length&&o.lido===lido)return;o.f=1;o.lido=lido;o.a=cp(a);
+ try{o.cb({docs:Object.keys(a).map(function(i){return doc(i,a[i])}),docChanges:function(){return t},metadata:{fromCache:!lido}})}catch(e){console.error(e)}})}
+function doc(i,d){return{id:i,data:function(){return JSON.parse(JSON.stringify(d))}}}
+function enviar(){if(aEnviar)return aEnviar;var f=ler(KF,[]);
+ aEnviar=api({acao:'docs',ferramenta:N,ops:f.map(function(o){return{c:o.c,id:o.id,d:o.d,del:o.del}})}).then(function(r){D=r;por(KD,D);var s=f.map(function(o){return o.k});por(KF,ler(KF,[]).filter(function(o){return s.indexOf(o.k)<0}));lido=true;aEnviar=null;avisar();if(ler(KF,[]).length)return enviar()},function(e){aEnviar=null;throw e});return aEnviar}
+function op(o){o.k=Date.now().toString(36)+Math.random().toString(36).slice(2,8);var f=ler(KF,[]).filter(function(x){return !(x.c===o.c&&x.id===o.id)});f.push(o);por(KF,f);avisar();
+ /* se já havia um envio a meio, este registo segue no seguinte */
+ return (aEnviar?aEnviar.catch(function(){}):Promise.resolve()).then(function(){if(ler(KF,[]).some(function(x){return x.k===o.k}))return enviar()}).then(function(){},function(){var e=new Error('sem rede; segue sozinho quando houver');e.code='sem rede; segue sozinho quando houver';throw e})}
+var db={collection:function(c){return{onSnapshot:function(cb){var o={c:c,cb:cb,a:{}};ouv.push(o);setTimeout(avisar,0);return function(){ouv=ouv.filter(function(x){return x!==o})}},
+ doc:function(i){return{set:function(d){return op({c:c,id:i,d:JSON.parse(JSON.stringify(d))})},delete:function(){return op({c:c,id:i,del:1})}}}}}};
+
+function escrever(h){
+ if(N==='predadores'){h=h.replace(/<link rel="(manifest|apple-touch-icon|icon)"[^>]*>/g,'').replace(/navigator\.serviceWorker\.register\("sw\.js"\)/,'Promise.resolve()').replace(/localStorage\.(get|set)Item\(k/g,'localStorage.$1Item("pr_"+k')}
+ else window.claude={use:function(){return Promise.resolve(db)}};
+ document.open();document.write(h);document.close();
+ if(N==='predadores')return;
+ var t=function(){enviar().catch(function(){})};t();window.addEventListener('online',t);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')t()})}
+function barra(){var b=document.createElement('button');b.textContent='Há dados novos. Tocar para atualizar';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99999;font:600 15px system-ui;padding:12px 18px;border:0;border-radius:12px;background:#841632;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)';b.onclick=function(){location.reload()};document.body.appendChild(b)}
+function falha(e){document.getElementById('m').textContent=/chave|total/i.test(e.message)?'Volte ao início da GestPer e entre com a sua chave.':e.message&&!/rede|fetch|load/i.test(e.message)?e.message:'Sem rede. Na primeira vez é preciso rede para abrir esta parte.';var b=document.getElementById('b');b.hidden=false;b.onclick=function(){location.reload()}}
+guardada().then(function(g){
+ if(g)escrever(g.html);
+ return api({acao:'ferramenta',nome:N,mod:g&&g.mod}).then(function(r){if(r.igual)return;return guardar({mod:r.mod,html:r.html}).then(function(){if(g)barra();else escrever(r.html)})},function(e){if(!g)falha(e)})});
+})();
+</script></body></html>

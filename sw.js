@@ -1,7 +1,7 @@
 // GestPer — guarda a app no telemóvel para abrir sem rede.
-const VERSAO = 'gestper-1';
+const VERSAO = 'gestper-2';
 const ESSENCIAL = [
-  './', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
+  './', './index.html', './ferramenta.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSAO).then(c => Promise.all(ESSENCIAL.map(u => c.add(new Request(u, {mode: u.startsWith('http') ? 'cors' : 'same-origin'})).catch(() => {})))).then(() => self.skipWaiting()));
@@ -15,9 +15,10 @@ self.addEventListener('fetch', e => {
   if (u.hostname.includes('script.google')) return;     // servidor de dados: pela rede
   if (u.hostname.includes('arcgisonline') || u.hostname.includes('dgterritorio') || u.hostname.includes('openstreetmap')) return; // imagens: tratadas na app
   const pagina = r.mode === 'navigate' || u.pathname.endsWith('/index.html');
+  const chave = u.pathname.endsWith('/ferramenta.html') ? './ferramenta.html' : './index.html';
   if (pagina) { // rede primeiro, sem cache do navegador (para receber logo versões novas), guardado se não houver rede
-    e.respondWith(fetch(u.href, {cache: 'no-cache'}).then(res => { const cp = res.clone(); caches.open(VERSAO).then(c => c.put('./index.html', cp)); return res; })
-      .catch(() => caches.match('./index.html')));
+    e.respondWith(fetch(u.href, {cache: 'no-cache'}).then(res => { const cp = res.clone(); caches.open(VERSAO).then(c => c.put(chave, cp)); return res; })
+      .catch(() => caches.match(chave)));
     return;
   }
   e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(VERSAO).then(c => c.put(r, cp)); } return res; })));
