@@ -28,10 +28,8 @@ function dentro(a,x,y){for(var d=false,i=0,j=a.length-1;i<a.length;j=i++)if((a[i
 function zona(c){var z=(Zs||[]).find(function(z){return z.p.some(function(p){return dentro(p[0],c[0],c[1])&&!p.slice(1).some(function(b){return dentro(b,c[0],c[1])})})});return z?z.n:''}
 function km(c){for(var t=0,i=1;i<c.length;i++){var a=c[i-1],b=c[i],q=Math.cos(a[1]*Math.PI/180);t+=Math.hypot((b[0]-a[0])*q,b[1]-a[1])*111.32}return t}
 var DIA=function(p){return String(p.criado||'').slice(0,10)},dd=function(d){return d?d.slice(8,10)+'/'+d.slice(5,7):''},hoje=function(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
-async function tudo(){
- if(aLer)return;aLer=true;
- try{
-  try{L=await api({acao:'listar'});por('ge_cont_l',L.filter(function(i){return i.editavel||/^Zonas[_ ]dos|^Contagem_\d{4}_0[37]/i.test(i.nome)}))}catch(x){L=ler('ge_cont_l',[]);if(!L.length)throw x;$('m').textContent='Sem rede: mostra-se o último valor lido.'}
+var pintou=false;
+async function pintar(){
   var z=L.find(function(i){return /^Zonas[_ ]dos[_ ]Guardas/i.test(i.nome)});if(z&&!Zs)Zs=(await camada(z)).map(function(f){return{n:f.properties.nome,p:f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates}}).sort(function(a,b){return a.n<b.n?-1:1});
   if(querNome){var qn=L.find(function(i){return eh(i)&&nome(i)===querNome});if(qn){qual=qn.id;por('ge_cont_q',qual);querNome=null}}
   var C=L.filter(eh).sort(function(a,b){return b.mod-a.mod});if(!C.some(function(i){return i.id===qual}))qual=ler('ge_cont_q',null);if(!C.some(function(i){return i.id===qual}))qual=C.length?C[0].id:null;
@@ -39,7 +37,13 @@ async function tudo(){
   if(!C.length){$('r').innerHTML='';$('m').textContent='Ainda não há contagens. Comece uma em "Nova contagem".';return}
   var c=C.find(function(i){return i.id===qual});pts=(await camada(c)).filter(function(f){return nAves(f.properties)>0});
   iPerc=L.find(function(i){return i.editavel&&nome(i).toLowerCase()==='percursos das contagens'});perc=iPerc?(await camada(iPerc)).filter(function(f){return f.properties.contagem===nome(c)&&f.geometry.type==='LineString'}):[];
-  if(navigator.onLine)$('m').textContent='';await comparar(c);desenhar(c);
+  await comparar(c);desenhar(c);$('m').textContent='';}
+async function tudo(){
+ if(aLer)return;aLer=true;var av='';
+ try{
+  if(!pintou){var g=ler('ge_cont_l',[]);if(g.length){L=g;try{await pintar();pintou=true;$('m').textContent='A atualizar…'}catch(x){}}}
+  try{L=await api({acao:'listar'});por('ge_cont_l',L.filter(function(i){return i.editavel||/^Zonas[_ ]dos|^Contagem_\d{4}_0[37]/i.test(i.nome)}));}catch(x){L=ler('ge_cont_l',[]);if(!L.length||/chave/i.test(x.message))throw x;av='Sem rede: mostra-se o último valor lido.'}
+  await pintar();pintou=true;if(av)$('m').textContent=av;
  }catch(x){$('m').textContent=/chave/i.test(x.message)?'Volte ao início da GestPer e entre com a sua chave.':'Não consegui ler agora as contagens. Verifique a rede.'}
  finally{aLer=false}}
 /* com que se compara: janeiro, com o modelo e o ano anterior (vêm das Previsões); março, com o março do ano anterior */

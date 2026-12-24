@@ -16,6 +16,7 @@ button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:tra
 #topo button[aria-current=page]{opacity:1;border-bottom-color:#fff}#bInicio svg{height:23px;width:auto;display:block}#tabs{display:flex;overflow-x:auto;scrollbar-width:none}#tabs::-webkit-scrollbar{display:none}
 #palco{position:relative;flex:1;min-height:0;background:var(--v)}
 #palco iframe{position:absolute;inset:0;width:100%;height:100%;border:0;visibility:hidden;background:#151711}#palco iframe.on{visibility:visible}
+#nova{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 54px);z-index:50;font:600 15px system-ui;padding:11px 16px;border:0;border-radius:12px;background:#841632;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.4);white-space:nowrap}#nova[hidden]{display:none}
 #inicio{position:absolute;inset:0;overflow:auto;background:var(--bg);padding:26px 18px calc(24px + env(safe-area-inset-bottom));visibility:hidden}#inicio.on{visibility:visible}
 .c{max-width:720px;margin:0 auto}.cab{display:flex;align-items:center;gap:16px;margin:0 0 24px}.cab svg{height:58px;width:auto;flex:none;fill:var(--v)}h1{font-size:28px;line-height:1.1;margin:0;letter-spacing:-.01em}.cab p{margin:3px 0 0;color:var(--mu)}
 @media (prefers-color-scheme:dark){.cab svg{fill:#e08aa0}}
@@ -34,11 +35,12 @@ form{background:var(--ca);border:1px solid var(--li);border-radius:14px;padding:
 <form id="fChave" hidden><h2>A sua chave</h2><p>Escreva a sua chave da GISPer. Abre tudo e só é pedida uma vez neste aparelho.</p><div class="w"><input id="chave" type="text" aria-label="Chave" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" id="limpa" aria-label="Apagar o campo" hidden>×</button></div><button class="b" id="bEntrar">Entrar</button><p id="msg" role="status"></p></form>
 <form id="fConv" hidden><h2>Convidar</h2><p>A pessoa fica com acesso a tudo, como você. Para acesso só a uma parte, convide nessa app.</p><div class="w"><input id="cNome" type="text" aria-label="Nome da pessoa" placeholder="Nome e apelido" autocomplete="off"><button type="button" id="cLimpa" aria-label="Apagar o campo" hidden>×</button></div><p id="cRes" class="res" role="status"></p><input id="cChave" class="ch" readonly aria-label="Chave criada" hidden><button class="b" id="bCriar">Criar acesso</button><button type="button" class="b2" id="bFecha">Fechar</button></form>
 <div class="g" id="grelha"></div>
-<div class="pe"><span id="ver">GestPer · versão de 24 dez 2026 (a)</span><button id="bAct">Procurar versão nova</button><button id="bConv" hidden>Convidar</button><button id="bSair">Sair neste aparelho</button></div>
+<div class="pe"><span id="ver">GestPer · versão de 24 dez 2026 (b)</span><button id="bAct">Procurar versão nova</button><button id="bConv" hidden>Convidar</button><button id="bSair">Sair neste aparelho</button></div>
 </div></section></main>
+<button id="nova" hidden></button>
 <script>
 (function(){
-var VERSAO='24 dez 2026 (a)',$=function(i){return document.getElementById(i)};
+var VERSAO='24 dez 2026 (b)',$=function(i){return document.getElementById(i)};
 var ls={get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},set:function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* cada parte é a app que já existe, no mesmo endereço: partilham as chaves e os dados guardados no aparelho */
 var P=[
@@ -67,13 +69,18 @@ function entrar(k){return Promise.all(C.map(function(p){return api(p,k,{acao:'co
 function mostrar(id){
  var p=P.filter(function(x){return x.id===id})[0];
  if(p&&(!p.url||!dentro()))id='inicio'
- if(p&&id!=='inicio'&&!abertos[id]){var f=document.createElement('iframe');f.src=p.url;f.title=p.nome;f.allow='geolocation; camera; fullscreen; screen-wake-lock; clipboard-write; clipboard-read';f.onload=function(){try{f.contentWindow.document.documentElement.classList.add('naGestPer')}catch(e){}};$('palco').appendChild(f);abertos[id]=f}
+ if(p&&id!=='inicio'&&!abertos[id]){var f=document.createElement('iframe');f.src=p.url;f.title=p.nome;f.allow='geolocation; camera; fullscreen; screen-wake-lock; clipboard-write; clipboard-read';f.onload=function(){try{f.contentWindow.document.documentElement.classList.add('naGestPer')}catch(e){}if(/^\.\./.test(p.url))ouvir(f.contentWindow,id)};$('palco').appendChild(f);abertos[id]=f}
  actual=id;$('inicio').classList.toggle('on',id==='inicio');
  Object.keys(abertos).forEach(function(k){abertos[k].classList.toggle('on',k===id);abertos[k].inert=k!==id});
  document.querySelectorAll('#topo button').forEach(function(b){b.dataset.m===id?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')});
  if(id==='inicio'){desenhar()}else try{var w=abertos[id].contentWindow;w.dispatchEvent(new Event('resize'));if(w.gestAbriu)w.gestAbriu()}catch(e){}
  try{sessionStorage.setItem('ge_ult',id)}catch(e){}
 }
+/* quando há versão nova de uma parte, ela já ficou guardada: basta recarregar, e só se a pessoa quiser */
+function novidade(id){var p=P.filter(function(x){return x.id===id})[0],b=$('nova');b.textContent='Há novidades'+(p?' em '+p.nome:'')+'. Tocar para atualizar';b.hidden=false;b.onclick=function(){b.hidden=true;if(p&&abertos[id])abertos[id].contentWindow.location.reload();else location.reload()}}
+function ouvir(w,id){try{var s=w.navigator.serviceWorker;s.addEventListener('message',function(e){if(e.data&&e.data.novaVersao&&w.location.href.indexOf(e.data.novaVersao)===0)novidade(id)});s.startMessages()}catch(e){}}
+/* na primeira vez, guarda já as ferramentas em fundo, uma de cada vez, para abrirem depressa */
+function preparar(){if(ls.get('ge_pre')||!dentro()||!navigator.onLine)return;var l=['cacadas','anilhas','predadores'],bem=true;(function t(){var n=l.shift();if(!n){if(bem)ls.set('ge_pre',1);return}var f=document.createElement('iframe');f.hidden=true;f.src='ferramenta.html?pre#'+n;window.gestPre=function(ok){bem=bem&&ok;f.remove();setTimeout(t,500)};document.body.appendChild(f)})()}
 /* o separador Contagens pede para contar: abre o GIS e a janela da contagem lá dentro */
 window.gestContar=function(qual){mostrar('mapa');var n=0,f=abertos.mapa;(function t(){var w=f&&f.contentWindow;try{if(w&&w.gisContar&&w.document.getElementById('bContar').style.display!=='none'){w.gisContar(qual,function(nome){mostrar('ctg');var c=abertos.ctg&&abertos.ctg.contentWindow;if(nome&&c&&c.gestEscolher)c.gestEscolher(nome)});return}}catch(e){}if(n++<60)setTimeout(t,250)})()};
 function desenhar(){
@@ -103,10 +110,11 @@ $('bSair').onclick=function(){if(porEnviar()){alert('Ainda há registos por envi
  if(confirm('Sair da GestPer neste aparelho? Para voltar a entrar precisa da sua chave.')){['gp_chave','gp_eu','np_chave','np_eu','cp_chave'].forEach(function(k){ls.set(k,null)});
   /* e o que as ferramentas deixaram guardado neste aparelho */
   Object.keys(localStorage).forEach(function(k){if(/^(ge_docs_|ge_fila_|ge_cam_|ge_soma_|ge_cont_|cp_vivo|pr_)|_(res|com|snaps|hor|anil2)$/.test(k))localStorage.removeItem(k)});
-  var fim=function(){location.reload()};try{Object.keys(abertos).forEach(function(k){abertos[k].remove()});var q=indexedDB.deleteDatabase('gestper');q.onsuccess=q.onerror=q.onblocked=fim}catch(e){fim()}}};
+  var fim=function(){location.reload()};try{Object.keys(abertos).forEach(function(k){abertos[k].remove()});indexedDB.deleteDatabase('contaper');ls.set('ge_pre',null);var q=indexedDB.deleteDatabase('gestper');q.onsuccess=q.onerror=q.onblocked=fim}catch(e){fim()}}};
 $('bAct').onclick=function(){$('ver').textContent='A procurar…';fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var VERSAO='([^']+)'/);if(m&&m[1]!==VERSAO)location.reload();else $('ver').textContent='GestPer · versão de '+VERSAO+' (é a mais recente)'}).catch(function(){$('ver').textContent='Sem rede. Versão de '+VERSAO})};
 window.addEventListener('storage',function(){if(actual==='inicio')desenhar()});
-if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});ouvir(window,'')}
+setTimeout(preparar,4000);
 contas();
 if(!dentro()&&ls.get('gp_chave')&&(ls.get('gp_eu')||{}).perfil==='total')entrar(ls.get('gp_chave')).then(function(t){if(!t)desenhar()});
 desenhar();var u=null;try{u=sessionStorage.getItem('ge_ult')}catch(e){}var q=P.filter(function(p){return p.id===u})[0];mostrar(q&&dentro()?u:'inicio');
