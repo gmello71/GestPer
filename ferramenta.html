@@ -38,8 +38,13 @@ function escrever(h){
  var t=function(){enviar().catch(function(){})};t();window.addEventListener('online',t);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')t()})}
 function barra(){var b=document.createElement('button');b.textContent='Há dados novos. Tocar para atualizar';b.style.cssText='position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 14px);z-index:99999;font:600 15px system-ui;padding:12px 18px;border:0;border-radius:12px;background:#841632;color:#fff;box-shadow:0 4px 18px rgba(0,0,0,.35)';b.onclick=function(){location.reload()};document.body.appendChild(b)}
 function falha(e){document.getElementById('m').textContent=/chave|total/i.test(e.message)?'Volte ao início da GestPer e entre com a sua chave.':e.message&&!/rede|fetch|load/i.test(e.message)?e.message:'Sem rede. Na primeira vez é preciso rede para abrir esta parte.';var b=document.getElementById('b');b.hidden=false;b.onclick=function(){location.reload()}}
+/* predadores: entra com o código da própria pessoa, que vem do servidor */
+function entrar(c){if(N!=='predadores'||!c)return false;var a=ler('pr_conta',null);if(a&&a.codigo===c.codigo)return false;por('pr_conta',{codigo:c.codigo,nome:c.nome,disp:(a&&a.disp)||Math.random().toString(36).slice(2,10)});return true}
 guardada().then(function(g){
- if(g)escrever(g.html);
- return api({acao:'ferramenta',nome:N,mod:g&&g.mod}).then(function(r){if(r.igual)return;return guardar({mod:r.mod,html:r.html}).then(function(){if(g)barra();else escrever(r.html)})},function(e){if(!g)falha(e)})});
+ var espera=N==='predadores'&&!ler('pr_conta',null),aberta=false,abre=function(h){aberta=true;escrever(h)};
+ if(g&&!espera)abre(g.html);
+ return api({acao:'ferramenta',nome:N,mod:g&&g.mod}).then(function(r){var novo=entrar(r.conta);
+  if(r.igual){if(!aberta)abre(g.html);else if(novo)location.reload();return}
+  return guardar({mod:r.mod,html:r.html}).then(function(){if(aberta)barra();else abre(r.html)})},function(e){if(aberta)return;if(g)abre(g.html);else falha(e)})});
 })();
 </script></body></html>

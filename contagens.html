@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Contagens</title><meta name="robots" content="noindex, nofollow, noarchive">
+<style>
+:root{--bg:#f6f1ec;--card:#fff;--ink:#2a1a1e;--mut:#6d5a5d;--lin:#e2d6cf;--cor:#841632;--up:#2e6b34;--dn:#a3372c}
+@media (prefers-color-scheme:dark){:root{--bg:#1b1315;--card:#271c1f;--ink:#f3e9e6;--mut:#b9a6a6;--lin:#43333a;--cor:#c2506c;--up:#83c98a;--dn:#f09a8c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",sans-serif;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+main{max-width:760px;margin:0 auto}h1{font-size:24px;margin:4px 0 12px}h2{font-size:17px;margin:22px 0 8px}
+.bts{display:flex;gap:10px;flex-wrap:wrap}button{font:600 16px system-ui;border:0;border-radius:12px;padding:13px 18px;background:var(--cor);color:#fff;cursor:pointer}button.s{background:transparent;color:var(--ink);border:1px solid var(--lin)}button.p{color:var(--dn)}button:disabled{opacity:.5}
+select{font:16px system-ui;width:100%;padding:12px;border-radius:12px;border:1px solid var(--lin);background:var(--card);color:var(--ink);margin:14px 0 12px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:10px}.k div{background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:10px 12px;font-size:13px;color:var(--mut)}.k b{display:block;font-size:24px;color:var(--ink)}
+.tw{overflow-x:auto;background:var(--card);border:1px solid var(--lin);border-radius:12px}table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}th,td{padding:9px 10px;text-align:right;border-top:1px solid var(--lin);white-space:nowrap}tr:first-child>*{border-top:0}th{font-size:12px;color:var(--mut);font-weight:600}th:first-child,td:first-child{text-align:left}.up{color:var(--up)}.dn{color:var(--dn)}tr.t{font-weight:700}
+#mapa{background:var(--card);border:1px solid var(--lin);border-radius:12px;padding:6px}svg{display:block;width:100%;height:auto;max-height:70vh}.n{color:var(--mut);font-size:14px;margin:10px 0}label.c{display:flex;gap:10px;align-items:center;padding:8px 0}label.c input{width:22px;height:22px;accent-color:var(--cor)}
+</style></head><body><main>
+<h1>Contagens</h1>
+<div class="bts"><button id="bC" hidden>Contar</button><button id="bN" class="s">Nova contagem</button></div>
+<select id="q" aria-label="Contagem" hidden></select><p class="n" id="m">A ler…</p><div id="r"></div>
+</main><script>
+(function(){
+var API='https://script.google.com/macros/s/AKfycbwMzYePkr6xlA_AUtC2h79X4NgiDhENSI-tH47WO-dvU9uyE7aoBl33Ath4bZRxNoXa/exec',querNome=null,$=function(i){return document.getElementById(i)},L=[],Zs=null,qual=null,pts=[],perc=[],iPerc=null,verPerc=true,ref={},aLer=false,cores=['#e6652e','#2b7bba','#8a4fbf','#2e9d5b','#c79a00','#c2386f'];
+function ler(k,d){try{var v=JSON.parse(localStorage.getItem(k));return v==null?d:v}catch(e){return d}}function por(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+function e(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function n(x){return Math.round(x).toLocaleString('pt-PT')}
+async function api(d){var r=await fetch(API,{method:'POST',body:JSON.stringify(Object.assign({chave:ler('gp_chave','')},d)),headers:{'Content-Type':'text/plain;charset=utf-8'},redirect:'follow'});r=await r.json();if(r&&r.erro)throw new Error(r.erro);if(r&&r.recusado)throw new Error(r.recusado);return r}
+/* camadas já lidas ficam no aparelho; só se volta a ler quando mudam */
+async function camada(i){var k='ge_cam_'+i.id,g=ler(k,null);if(g&&g.mod===i.mod)return g.f;try{var f=JSON.parse((await api({acao:'ler',id:i.id})).conteudo).features.filter(function(x){return x.geometry});por(k,{mod:i.mod,f:f});return f}catch(x){if(g)return g.f;throw x}}
+var nome=function(i){return String((i.meta&&i.meta.nome)||i.nome).trim()},eh=function(i){var m=i.meta||{};return i.editavel&&(m.tipo||'ponto')==='ponto'&&!m.origem_nome&&(!!m.contagem||m.contagem!==false&&/^Contagem \S/i.test(nome(i)))},julho=function(i){var m=i.meta||{};return m.contagem?m.contagem==='julho':/julho/i.test(nome(i))},nAves=function(p){return +p.Perdizes||(+p.Adultos||0)+(+p.Juvenis||0)||+p.Rolas||0};
+function dentro(a,x,y){for(var d=false,i=0,j=a.length-1;i<a.length;j=i++)if((a[i][1]>y)!==(a[j][1]>y)&&x<(a[j][0]-a[i][0])*(y-a[i][1])/(a[j][1]-a[i][1])+a[i][0])d=!d;return d}
+function zona(c){var z=(Zs||[]).find(function(z){return z.p.some(function(p){return dentro(p[0],c[0],c[1])&&!p.slice(1).some(function(b){return dentro(b,c[0],c[1])})})});return z?z.n:''}
+function km(c){for(var t=0,i=1;i<c.length;i++){var a=c[i-1],b=c[i],q=Math.cos(a[1]*Math.PI/180);t+=Math.hypot((b[0]-a[0])*q,b[1]-a[1])*111.32}return t}
+var DIA=function(p){return String(p.criado||'').slice(0,10)},dd=function(d){return d?d.slice(8,10)+'/'+d.slice(5,7):''},hoje=function(){var d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+async function tudo(){
+ if(aLer)return;aLer=true;
+ try{
+  try{L=await api({acao:'listar'});por('ge_cont_l',L.filter(function(i){return i.editavel||/^Zonas[_ ]dos|^Contagem_\d{4}_0[37]/i.test(i.nome)}))}catch(x){L=ler('ge_cont_l',[]);if(!L.length)throw x;$('m').textContent='Sem rede: mostra-se o último valor lido.'}
+  var z=L.find(function(i){return /^Zonas[_ ]dos[_ ]Guardas/i.test(i.nome)});if(z&&!Zs)Zs=(await camada(z)).map(function(f){return{n:f.properties.nome,p:f.geometry.type==='Polygon'?[f.geometry.coordinates]:f.geometry.coordinates}}).sort(function(a,b){return a.n<b.n?-1:1});
+  if(querNome){var qn=L.find(function(i){return eh(i)&&nome(i)===querNome});if(qn){qual=qn.id;por('ge_cont_q',qual);querNome=null}}
+  var C=L.filter(eh).sort(function(a,b){return b.mod-a.mod});if(!C.some(function(i){return i.id===qual}))qual=ler('ge_cont_q',null);if(!C.some(function(i){return i.id===qual}))qual=C.length?C[0].id:null;
+  $('q').hidden=!C.length;$('bC').hidden=!C.length;$('bN').className=C.length?'s':'';$('q').innerHTML=C.map(function(i){return '<option value="'+e(i.id)+'"'+(i.id===qual?' selected':'')+'>'+e(nome(i))+'</option>'}).join('');
+  if(!C.length){$('r').innerHTML='';$('m').textContent='Ainda não há contagens. Comece uma em "Nova contagem".';return}
+  var c=C.find(function(i){return i.id===qual});pts=(await camada(c)).filter(function(f){return nAves(f.properties)>0});
+  iPerc=L.find(function(i){return i.editavel&&nome(i).toLowerCase()==='percursos das contagens'});perc=iPerc?(await camada(iPerc)).filter(function(f){return f.properties.contagem===nome(c)&&f.geometry.type==='LineString'}):[];
+  if(navigator.onLine)$('m').textContent='';await comparar(c);desenhar(c);
+ }catch(x){$('m').textContent=/chave/i.test(x.message)?'Volte ao início da GestPer e entre com a sua chave.':'Não consegui ler agora as contagens. Verifique a rede.'}
+ finally{aLer=false}}
+/* com que se compara: janeiro, com o modelo e o ano anterior (vêm das Previsões); março, com o março do ano anterior */
+async function comparar(c){ref={};if(julho(c)){var y=nome(c).match(/(\d{4})/),b=y&&L.find(function(i){return new RegExp('^Contagem_'+(y[1]-1)+'_07','i').test(i.nome)});if(!b)return;var kj='ge_soma_'+b.id,sj=ler(kj,null);
+ if(!sj||sj.mod!==b.mod){try{sj={mod:b.mod,z:{}};JSON.parse((await api({acao:'ler',id:b.id})).conteudo).features.forEach(function(f){if(!f.geometry)return;var z=zona(f.geometry.coordinates),p=f.properties;[z,'*'].forEach(function(k){var o=sj.z[k]=sj.z[k]||[0,0];o[0]+=+p.Adultos||0;o[1]+=+p.Juvenis||0})});por(kj,sj)}catch(x){return}}
+ ref={ano:y[1]-1,yto:sj.z};return}
+ var m=nome(c).match(/^Contagem (?:de )?(Janeiro|Março) (?:de )?(\d{4})$/i);if(!m)return;
+ if(/^j/i.test(m[1])){var v=ler('cp_vivo_ref',null);if(v&&v.ano===+m[2])ref={ano:+m[2]-1,ant:v.ant,prev:v.prev};else ref={falta:'Para comparar com o modelo e com '+(m[2]-1)+', abra uma vez as Previsões neste aparelho.'};return}
+ var a=L.find(function(i){return new RegExp('^Contagem_'+(m[2]-1)+'_03','i').test(i.nome)});if(!a)return;var k='ge_soma_'+a.id,s=ler(k,null);
+ if(!s||s.mod!==a.mod){try{s={mod:a.mod,z:{}};JSON.parse((await api({acao:'ler',id:a.id})).conteudo).features.forEach(function(f){if(!f.geometry)return;var z=zona(f.geometry.coordinates),p=f.properties;s.z[z]=(s.z[z]||0)+(+p.Total||+p.Perdizes||+p.Adultos||0)});por(k,s)}catch(x){return}}
+ ref={ano:+m[2]-1,ant:s.z}}
+var x1=function(v){return v.toLocaleString('pt-PT',{minimumFractionDigits:1,maximumFractionDigits:1})},x2=function(a,j){return a?(j/a).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2}):'–'};
+/* julho: o que interessa é o número de perdigotos por adulto; os quilómetros vêm dos percursos gravados */
+function tabJulho(){
+ var Z={},T={a:0,j:0,r:0,km:0},temR=false,h=hoje(),hj=0;(Zs||[]).forEach(function(z){Z[z.n]={a:0,j:0,r:0,km:0,d:{}}});
+ pts.forEach(function(f){var p=f.properties,z=Z[zona(f.geometry.coordinates)],a=+p.Adultos||0,j=+p.Juvenis||0,o=+p.Rolas||0;if(o)temR=true;if(DIA(p)===h)hj+=a+j;[z,T].forEach(function(q){if(q){q.a+=a;q.j+=j;q.r+=o;if(q.d)q.d[DIA(p)]=1}})});
+ perc.forEach(function(f){var c=f.geometry.coordinates;for(var i=1;i<c.length;i++){var k=km([c[i-1],c[i]]),z=Z[zona([(c[i-1][0]+c[i][0])/2,(c[i-1][1]+c[i][1])/2])];T.km+=k;if(z)z.km+=k}});
+ var t='<div class="k"><div><b>'+n(T.a)+'</b>adultos</div><div><b>'+n(T.j)+'</b>perdigotos</div><div><b>'+x2(T.a,T.j)+'</b>perdigotos por adulto</div>'+(temR?'<div><b>'+n(T.r)+'</b>rolas</div>':'<div><b>'+n(hj)+'</b>perdizes hoje</div>')+'</div>';
+ var lin=function(nm,q,y,cl){return '<tr'+(cl||'')+'><td>'+e(nm)+'</td><td>'+(q.d?Object.keys(q.d).sort().map(dd).join(', ')||'–':'')+'</td><td>'+(n(q.a)||0)+'</td><td>'+n(q.j)+'</td><td><b>'+x2(q.a,q.j)+'</b></td>'+(ref.yto?'<td>'+(y?x2(y[0],y[1]):'–')+'</td>':'')+'<td>'+(q.km?x1(q.km):'–')+'</td><td>'+(q.km?x1((q.a+q.j)/q.km):'–')+'</td>'+(temR?'<td>'+n(q.r)+'</td><td>'+(q.km?n(100*q.r/q.km):'–')+'</td>':'')+'</tr>'};
+ return t+'<h2>Por zona</h2><div class="tw"><table><tr><th>Zona</th><th>Dias</th><th>Adultos</th><th>Perdigotos</th><th>Por adulto</th>'+(ref.yto?'<th>Por adulto '+ref.ano+'</th>':'')+'<th>Km</th><th>Perdizes/km</th>'+(temR?'<th>Rolas</th><th>Rolas/100 km</th>':'')+'</tr>'+Object.keys(Z).map(function(z){return lin(z,Z[z],ref.yto&&ref.yto[z])}).join('')+lin('Total',T,ref.yto&&ref.yto['*'],' class="t"')+'</table></div>'}
+function desenhar(c){
+ var jl=julho(c);
+ var Z={},P={},h=hoje(),tot=0,hj=0,fora=0,dias={};(Zs||[]).forEach(function(z){Z[z.n]={n:0,s:0,d:{}}});
+ var pes=function(p){var k=p.criado_por_nome||'Sem nome';return P[k]=P[k]||{n:0,s:0,km:0,cor:cores[Object.keys(P).length%cores.length]}};
+ pts.forEach(function(f){var p=f.properties,q=nAves(p),z=zona(f.geometry.coordinates),d=DIA(p);tot+=q;if(d===h)hj+=q;if(Z[z]){Z[z].n+=q;Z[z].s++;Z[z].d[d]=(Z[z].d[d]||0)+q}else fora+=q;dias[d]=1;var u=pes(p);u.n+=q;u.s++});
+ perc.forEach(function(f){pes(f.properties).km+=km(f.geometry.coordinates)});
+ var nz=Object.keys(Z).filter(function(z){return Z[z].n}).length,dif=function(a,b){return b&&a?'<td class="'+(a>=b?'up':'dn')+'">'+(a>=b?'+':'')+n(100*(a/b-1))+' %</td>':'<td>–</td>'};
+ var t;if(jl)t=tabJulho();else{
+ t='<div class="k"><div><b>'+n(tot)+'</b>perdizes</div><div><b>'+pts.length+'</b>sítios</div><div><b>'+nz+' de '+Object.keys(Z).length+'</b>zonas com registos</div><div><b>'+n(hj)+'</b>hoje</div></div>';
+ t+='<h2>Por zona</h2><div class="tw"><table><tr><th>Zona</th><th>Dias</th><th>Perdizes</th>'+(ref.prev?'<th>Modelo</th><th>Diferença</th>':'')+(ref.ant?'<th>'+ref.ano+'</th><th>Contra '+ref.ano+'</th>':'')+'</tr>';
+ var sa=0,sp=0,sn=0;Object.keys(Z).forEach(function(z){var q=Z[z];if(q.n){sn+=q.n;sa+=(ref.ant||{})[z]||0;sp+=(ref.prev||{})[z]||0}
+  t+='<tr><td>'+e(z)+'</td><td>'+(Object.keys(q.d).sort().map(dd).join(', ')||'–')+'</td><td>'+(q.n?'<b>'+n(q.n)+'</b>':'–')+'</td>'+(ref.prev?'<td>'+n(ref.prev[z]||0)+'</td>'+dif(q.n,ref.prev[z]):'')+(ref.ant?'<td>'+n(ref.ant[z]||0)+'</td>'+dif(q.n,ref.ant[z]):'')+'</tr>'});
+ t+='<tr class="t"><td>Zonas com registos</td><td></td><td>'+n(sn)+'</td>'+(ref.prev?'<td>'+n(sp)+'</td>'+dif(sn,sp):'')+(ref.ant?'<td>'+n(sa)+'</td>'+dif(sn,sa):'')+'</tr></table></div>';
+ if(fora)t+='<p class="n">'+n(fora)+' perdizes marcadas fora das zonas.</p>';if(ref.falta)t+='<p class="n">'+e(ref.falta)+'</p>'}
+ t+='<h2>Mapa</h2><div id="mapa">'+svg(P)+'</div>'+(perc.length?'<label class="c"><input type="checkbox" id="vp"'+(verPerc?' checked':'')+'>Mostrar os percursos</label>':'');
+ var pk=Object.keys(P);if(pk.length)t+='<h2>Por pessoa</h2><div class="tw"><table><tr><th>Nome</th><th>'+(jl?'Aves':'Perdizes')+'</th><th>Sítios</th><th>Percurso</th></tr>'+pk.map(function(k){return '<tr><td><span style="color:'+P[k].cor+'">●</span> '+e(k)+'</td><td>'+n(P[k].n)+'</td><td>'+P[k].s+'</td><td>'+(P[k].km?P[k].km.toLocaleString('pt-PT',{maximumFractionDigits:1})+' km':'–')+'</td></tr>'}).join('')+'</table></div>';
+ t+='<h2>Gerir esta contagem</h2><label class="c"><input type="checkbox" id="ab"'+((c.meta||{}).aberta?' checked':'')+'>Partilhada com os guardas</label><div class="bts"><button class="s p" id="bL"'+(pts.length||perc.length?'':' disabled')+'>Limpar os registos</button><button class="s p" id="bA">Apagar a contagem</button></div>';
+ $('r').innerHTML=t;
+ if($('vp'))$('vp').onchange=function(){verPerc=this.checked;$('mapa').innerHTML=svg(P)};
+ $('ab').onchange=function(){var v=this.checked,o=v?L.filter(function(i){return i.id!==c.id&&eh(i)&&(i.meta||{}).aberta}):[];if(o.length&&!confirm('Só costuma estar uma partilhada de cada vez. Fechar aos guardas '+o.map(nome).join(' e ')+'?\n\nCancelar deixa as duas partilhadas.'))o=[];fazer(async function(){for(var k=0;k<o.length;k++)await api({acao:'guardar',id:o[k].id,meta:Object.assign({},o[k].meta,{aberta:false}),up:[],del:[]});await api({acao:'guardar',id:c.id,meta:Object.assign({},c.meta,{aberta:v}),up:[],del:[]})},v?'Partilhada com os guardas.':'Deixou de estar partilhada.')};
+ $('bL').onclick=function(){if(confirm('Limpar todos os registos de "'+nome(c)+'"?\n\nApaga '+n(tot)+' aves em '+pts.length+' sítios e '+perc.length+' percursos. A contagem continua, vazia. Não se pode desfazer.'))fazer(limpar.bind(null,c),'Registos apagados.')};
+ $('bA').onclick=function(){if(confirm('Apagar "'+nome(c)+'" e tudo o que tem?\n\n'+n(tot)+' aves em '+pts.length+' sítios e '+perc.length+' percursos.'))fazer(async function(){await percursos();await api({acao:'apagarCamada',id:c.id});qual=null},'Contagem apagada.')}}
+/* lê-se outra vez antes de apagar, para apanhar o que chegou entretanto */
+async function percursos(){if(!iPerc)return;var c=L.find(function(i){return i.id===qual}),d=JSON.parse((await api({acao:'ler',id:iPerc.id})).conteudo).features.filter(function(f){return f.properties.contagem===nome(c)}).map(function(f){return f.properties._id});if(d.length)await api({acao:'guardar',id:iPerc.id,up:[],del:d})}
+async function limpar(c){var d=JSON.parse((await api({acao:'ler',id:c.id})).conteudo).features.map(function(f){return f.properties._id}).filter(Boolean);if(d.length)await api({acao:'guardar',id:c.id,up:[],del:d});await percursos()}
+async function fazer(f,ok){document.querySelectorAll('#r button,#r input').forEach(function(b){b.disabled=true});$('m').textContent='Um momento…';try{await f();await tudo();$('m').textContent=ok}catch(x){await tudo();$('m').textContent='Não consegui: '+(x instanceof TypeError?'sem rede.':x.message)}}
+function svg(P){var A=[1e9,1e9,-1e9,-1e9],q=Math.cos(37.8*Math.PI/180),vai=function(c){A[0]=Math.min(A[0],c[0]);A[1]=Math.min(A[1],c[1]);A[2]=Math.max(A[2],c[0]);A[3]=Math.max(A[3],c[1])};
+ (Zs||[]).forEach(function(z){z.p.forEach(function(p){p[0].forEach(vai)})});if(A[0]>1e8)pts.forEach(function(f){vai(f.geometry.coordinates)});if(A[0]>1e8)return '<p class="n">Sem mapa.</p>';
+ var W=700,k=W/((A[2]-A[0])*q||1e-3),X=function(c){return ((c[0]-A[0])*q*k).toFixed(1)+','+((A[3]-c[1])*k).toFixed(1)},H=(A[3]-A[1])*k||W,t='<svg viewBox="-6 -6 '+(W+12)+' '+(H+12).toFixed(0)+'" role="img" aria-label="Mapa da contagem">';
+ (Zs||[]).forEach(function(z){var m=[1e9,1e9,-1e9,-1e9];t+='<path fill="none" stroke="var(--mut)" stroke-width="1.5" d="'+z.p.map(function(p){return p.map(function(a){return 'M'+a.map(X).join('L')+'Z'}).join('')}).join('')+'"/>';z.p[0][0].forEach(function(c){m[0]=Math.min(m[0],c[0]);m[1]=Math.min(m[1],c[1]);m[2]=Math.max(m[2],c[0]);m[3]=Math.max(m[3],c[1])});var o=X([(m[0]+m[2])/2,(m[1]+m[3])/2]).split(',');t+='<text x="'+o[0]+'" y="'+o[1]+'" text-anchor="middle" font-size="20" fill="var(--mut)">'+e(z.n)+'</text>'});
+ var cor=function(p){return (P[p.criado_por_nome||'Sem nome']||{}).cor||'#888'};
+ if(verPerc)perc.forEach(function(f){t+='<polyline fill="none" stroke="'+cor(f.properties)+'" stroke-width="3" stroke-linejoin="round" opacity=".75" points="'+f.geometry.coordinates.map(X).join(' ')+'"/>'});
+ pts.forEach(function(f){var o=X(f.geometry.coordinates).split(','),p=f.properties;t+='<circle cx="'+o[0]+'" cy="'+o[1]+'" r="'+(3.5+1.8*Math.sqrt(nAves(p))).toFixed(1)+'" fill="'+(p.Especie==='Rola'?'#4fc3f7':cor(p))+'" stroke="#fff" stroke-width="1"><title>'+e((p.Especie==='Rola'?p.Rolas+' rolas':p.Adultos!=null?p.Adultos+' ad., '+p.Juvenis+' juv.':p.Perdizes)+' · '+(p.criado_por_nome||'')+' · '+(p.criado||''))+'</title></circle>'});
+ return t+'</svg>'}
+$('q').onchange=function(){qual=this.value;por('ge_cont_q',qual);tudo()};
+$('bC').onclick=function(){parent.gestContar&&parent.gestContar(qual)};$('bN').onclick=function(){parent.gestContar&&parent.gestContar('nova')};
+window.gestAbriu=tudo;window.gestEscolher=function(nm){querNome=nm;var v=0;(function t(){tudo().then(function(){if(querNome&&v++<8)setTimeout(t,2000)})})()};tudo();setInterval(function(){if(document.visibilityState==='visible'&&!document.documentElement.inert&&!(window.frameElement&&window.frameElement.inert))tudo()},60000);document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible')tudo()});
+})();
+</script></body></html>
