@@ -1,5 +1,5 @@
 // GestPer — guarda a app no telemóvel para abrir sem rede.
-const VERSAO = 'gestper-5';
+const VERSAO = 'gestper-6';
 const ESSENCIAL = [
   './', './index.html', './ferramenta.html', './contagens.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'
 ];
@@ -25,11 +25,14 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('gestper-') && k !== VERSAO).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
+const CASA = new URL('./', self.location).pathname;
+self.addEventListener('message', e => { if (e.data === 'versao' && e.ports[0]) e.ports[0].postMessage(VERSAO); });
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
   if (r.method !== 'GET') return;                       // envio de dados: sempre pela rede
   if (u.hostname.includes('script.google')) return;     // servidor de dados: pela rede
   if (u.hostname.includes('arcgisonline') || u.hostname.includes('dgterritorio') || u.hostname.includes('openstreetmap')) return; // imagens: tratadas na app
+  if (u.origin === location.origin && !u.pathname.startsWith(CASA)) return; // páginas das outras apps: não são desta
   if (r.mode === 'navigate' || u.origin === location.origin && /(\/|\.html)$/.test(u.pathname)) {
     const chave = /\/(ferramenta|contagens)\.html$/.test(u.pathname) ? '.' + u.pathname.slice(u.pathname.lastIndexOf('/')) : './index.html';
     e.respondWith(servirPagina(e, u.href, chave, r.mode !== 'navigate' && (r.cache === 'no-store' || r.cache === 'reload'))); // o botão de atualizar pede sempre à rede

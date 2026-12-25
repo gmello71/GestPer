@@ -35,12 +35,12 @@ form{background:var(--ca);border:1px solid var(--li);border-radius:14px;padding:
 <form id="fChave" hidden><h2>A sua chave</h2><p>Escreva a sua chave da GISPer. Abre tudo e só é pedida uma vez neste aparelho.</p><div class="w"><input id="chave" type="text" aria-label="Chave" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"><button type="button" id="limpa" aria-label="Apagar o campo" hidden>×</button></div><button class="b" id="bEntrar">Entrar</button><p id="msg" role="status"></p></form>
 <form id="fConv" hidden><h2>Convidar</h2><p>A pessoa fica com acesso a tudo, como você. Para acesso só a uma parte, convide nessa app.</p><div class="w"><input id="cNome" type="text" aria-label="Nome da pessoa" placeholder="Nome e apelido" autocomplete="off"><button type="button" id="cLimpa" aria-label="Apagar o campo" hidden>×</button></div><p id="cRes" class="res" role="status"></p><input id="cChave" class="ch" readonly aria-label="Chave criada" hidden><button class="b" id="bCriar">Criar acesso</button><button type="button" class="b2" id="bFecha">Fechar</button></form>
 <div class="g" id="grelha"></div>
-<div class="pe"><span id="ver">GestPer · versão de 24 dez 2026 (b)</span><button id="bAct">Procurar versão nova</button><button id="bConv" hidden>Convidar</button><button id="bSair">Sair neste aparelho</button></div>
+<div class="pe"><span id="ver" role="status">GestPer</span><button id="bAct">Atualizar tudo</button><button id="bConv" hidden>Convidar</button><button id="bSair">Sair neste aparelho</button></div>
 </div></section></main>
 <button id="nova" hidden></button>
 <script>
 (function(){
-var VERSAO='24 dez 2026 (b)',$=function(i){return document.getElementById(i)};
+var VERSAO='25 dez 2026 (b)',$=function(i){return document.getElementById(i)};
 var ls={get:function(k){try{var v=localStorage.getItem(k);return v?JSON.parse(v):null}catch(e){return null}},set:function(k,v){try{v===null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* cada parte é a app que já existe, no mesmo endereço: partilham as chaves e os dados guardados no aparelho */
 var P=[
@@ -77,7 +77,7 @@ function mostrar(id){
  try{sessionStorage.setItem('ge_ult',id)}catch(e){}
 }
 /* quando há versão nova de uma parte, ela já ficou guardada: basta recarregar, e só se a pessoa quiser */
-function novidade(id){var p=P.filter(function(x){return x.id===id})[0],b=$('nova');b.textContent='Há novidades'+(p?' em '+p.nome:'')+'. Tocar para atualizar';b.hidden=false;b.onclick=function(){b.hidden=true;if(p&&abertos[id])abertos[id].contentWindow.location.reload();else location.reload()}}
+function novidade(id){var p=P.filter(function(x){return x.id===id})[0],b=$('nova');b.textContent='Há novidades. Tocar para atualizar';b.hidden=false;b.onclick=function(){b.hidden=true;if(p&&abertos[id])abertos[id].contentWindow.location.reload();else location.reload()}}
 function ouvir(w,id){try{var s=w.navigator.serviceWorker;s.addEventListener('message',function(e){if(e.data&&e.data.novaVersao&&w.location.href.indexOf(e.data.novaVersao)===0)novidade(id)});s.startMessages()}catch(e){}}
 /* na primeira vez, guarda já as ferramentas em fundo, uma de cada vez, para abrirem depressa */
 function preparar(){if(ls.get('ge_pre')||!dentro()||!navigator.onLine)return;var l=['cacadas','anilhas','predadores'],bem=true;(function t(){var n=l.shift();if(!n){if(bem)ls.set('ge_pre',1);return}var f=document.createElement('iframe');f.hidden=true;f.src='ferramenta.html?pre#'+n;window.gestPre=function(ok){bem=bem&&ok;f.remove();setTimeout(t,500)};document.body.appendChild(f)})()}
@@ -111,7 +111,52 @@ $('bSair').onclick=function(){if(porEnviar()){alert('Ainda há registos por envi
   /* e o que as ferramentas deixaram guardado neste aparelho */
   Object.keys(localStorage).forEach(function(k){if(/^(ge_docs_|ge_fila_|ge_cam_|ge_soma_|ge_cont_|cp_vivo|pr_)|_(res|com|snaps|hor|anil2)$/.test(k))localStorage.removeItem(k)});
   var fim=function(){location.reload()};try{Object.keys(abertos).forEach(function(k){abertos[k].remove()});indexedDB.deleteDatabase('contaper');ls.set('ge_pre',null);var q=indexedDB.deleteDatabase('gestper');q.onsuccess=q.onerror=q.onblocked=fim}catch(e){fim()}}};
-$('bAct').onclick=function(){$('ver').textContent='A procurar…';fetch(location.pathname,{cache:'no-store'}).then(function(r){return r.text()}).then(function(t){var m=t.match(/var VERSAO='([^']+)'/);if(m&&m[1]!==VERSAO)location.reload();else $('ver').textContent='GestPer · versão de '+VERSAO+' (é a mais recente)'}).catch(function(){$('ver').textContent='Sem rede. Versão de '+VERSAO})};
+/* ---- uma só versão e um só botão para a app completa ----
+   Cada parte tem a sua página guardada no aparelho (Cache Storage, do mesmo endereço). "Atualizar tudo" vai buscar todas e guarda-as; a data que se mostra é a da parte alterada há menos tempo. */
+var AP=[{pasta:'./',pre:'gestper-',f:['index.html','contagens.html','ferramenta.html']},{pasta:'../GISPer/',pre:'gisper-',f:['index.html']},{pasta:'../NavPer/',pre:'np-',f:['index.html']},{pasta:'../ContaPer/',pre:'cp-',f:['index.html','dados.json','vivo.js']}];
+var FE=['cacadas','anilhas','predadores'],MES='jan fev mar abr mai jun jul ago set out nov dez'.split(' ');
+function dia(d){return isNaN(d)?0:d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function diaDe(t,res){var m=/VERSAO(?:_APP)? ?= ?'(\d{1,2}) ([a-z]{3}) (\d{4})/.exec(t||'');if(m)return +m[3]*10000+(MES.indexOf(m[2])+1)*100+ +m[1];var d=res&&res.headers.get('last-modified');return d?dia(new Date(d)):0}
+function diaFerr(g){var m=g&&/^.{8}(\d{13})$/.exec(g.mod);return m?dia(new Date(+m[1])):0}
+function porExtenso(n){return n%100+' '+MES[Math.floor(n/100)%100-1]+' '+Math.floor(n/10000)}
+function bd(modo,f){return new Promise(function(ok,mal){var q=indexedDB.open('gestper',1);q.onupgradeneeded=function(){q.result.createObjectStore('p')};q.onerror=function(){mal(q.error)};q.onsuccess=function(){var t=q.result.transaction('p',modo),r=f(t.objectStore('p'));t.oncomplete=function(){q.result.close();ok(r.result)};t.onerror=t.onabort=function(){q.result.close();mal(t.error)}}})}
+async function caixas(a){try{return (await caches.keys()).filter(function(k){return k.indexOf(a.pre)===0})}catch(e){return []}}
+async function versao(){ /* a data mais recente do que está mesmo guardado neste aparelho */
+ var v=[diaDe("VERSAO='"+VERSAO+"'"),ls.get('ge_dia')||0];
+ for(var a of AP)for(var k of await caixas(a))try{var r=await (await caches.open(k)).match(new URL(a.pasta+'index.html',location.href).href);if(r)v.push(diaDe(await r.clone().text(),r))}catch(e){}
+ for(var n of FE)try{v.push(diaFerr(await bd('readonly',function(s){return s.get(n)})))}catch(e){}
+ return Math.max.apply(null,v)}
+async function verVersao(t){var d=await versao();$('ver').textContent=(t||'GestPer')+' · versão de '+porExtenso(d)}
+/* a guarda antiga da GestPer (sw.js) confundia as páginas das outras apps com a sua; só se avança com a nova */
+async function guardaNova(){var s=navigator.serviceWorker;if(!s||!s.controller)return true;
+ var pede=function(){return new Promise(function(ok){var c=new MessageChannel();c.port1.onmessage=function(){ok(true)};s.controller.postMessage('versao',[c.port2]);setTimeout(function(){ok(false)},1500)})};
+ if(await pede())return true;try{var g=await s.getRegistration();if(g)await g.update()}catch(e){}
+ for(var i=0;i<4;i++)if(await pede())return true;return false}
+async function atualizarPaginas(){ /* devolve {mudou:[partes], falhou, dia} */
+ var o={mudou:[],falhou:0,dia:0};
+ for(var a of AP){var ks=await caixas(a);
+  for(var f of a.f)try{var u=new URL(a.pasta+f,location.href).href,cs=[],velho=null;
+   for(var k of ks){var c=await caches.open(k),g=await c.match(u);cs.push(c);if(g&&velho===null)velho=await g.text()}
+   var r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw 0;var t=await r.clone().text();if(f==='index.html')o.dia=Math.max(o.dia,diaDe(t,r));
+   if(cs.length&&t!==velho){for(c of cs)await c.put(u,r.clone());if(velho!==null&&o.mudou.indexOf(a.pasta)<0)o.mudou.push(a.pasta)}
+  }catch(e){o.falhou++}}
+ try{(await navigator.serviceWorker.getRegistrations()).forEach(function(r){r.update().catch(function(){})})}catch(e){}
+ return o}
+async function atualizarFerramentas(o){
+ await Promise.all(FE.map(async function(n){try{var g=await bd('readonly',function(s){return s.get(n)}),r=await api(C[1],ls.get('np_chave'),{acao:'ferramenta',nome:n,mod:g&&g.mod});if(!r||r.erro)throw 0;
+  if(!r.igual){g={mod:r.mod,html:r.html};await bd('readwrite',function(s){return s.put(g,n)});o.mudou.push(n)}o.dia=Math.max(o.dia,diaFerr(g))}catch(e){o.falhou++}}))}
+function aGravar(){return ls.get('np_rec')||ls.get('gp_rec')||ls.get('gp_cont')}
+$('bAct').onclick=async function(){var b=this;if(!navigator.onLine){verVersao('Sem rede');return}b.disabled=true;$('ver').textContent='A atualizar tudo…';
+ try{if(!await guardaNova()){$('ver').textContent='Feche a GestPer, volte a abrir e carregue outra vez.';return}
+  var o=await atualizarPaginas();if(dentro())await atualizarFerramentas(o);
+  if(!o.falhou)ls.set('ge_dia',o.dia);
+  if(o.mudou.length&&!aGravar()){try{sessionStorage.setItem('ge_ult','inicio');sessionStorage.setItem('ge_feito',o.falhou?'Atualizado só em parte. Tente outra vez com melhor rede':'Tudo atualizado')}catch(e){}location.reload();return}
+  await verVersao(o.falhou?'Não consegui atualizar tudo. Tente outra vez':o.mudou.length?'Atualizado. Fica ativo quando acabar a gravação e voltar a abrir':'Tudo em dia')}
+ finally{b.disabled=false}};
+/* ao abrir a GestPer com rede, põe também em dia, em fundo e uma só vez, as partes que ainda não foram abertas */
+setTimeout(async function(){if(!navigator.onLine||!dentro()||$('bAct').disabled||!await guardaNova())return;var o=await atualizarPaginas();if($('bAct').disabled)return;if(!o.falhou)ls.set('ge_dia',Math.max(o.dia,ls.get('ge_dia')||0));
+ if(o.mudou.some(function(m){return m==='./'||P.some(function(p){return p.url===m&&abertos[p.id]})}))novidade('');if(o.mudou.length)verVersao()},9000);
+(function(){var t=null;try{t=sessionStorage.getItem('ge_feito');sessionStorage.removeItem('ge_feito')}catch(e){}verVersao(t)})();
 window.addEventListener('storage',function(){if(actual==='inicio')desenhar()});
 if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});ouvir(window,'')}
 setTimeout(preparar,4000);
